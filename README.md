@@ -1,5 +1,9 @@
 # ShowAI
 
+## [⬇️ Download for Mac](https://github.com/Aidan-AutoMatch/ShowAI/releases/latest/download/Show-mac.zip)
+
+Apple silicon Macs only (M1 or newer), about 720 MB. Unzip it and drag Show into Applications. When macOS blocks it, go to System Settings > Privacy & Security and click **Open Anyway**.
+
 Show any AI what you mean. Press a key, talk and point at your screen, press it again, and paste one picture into your AI. The app is called **Show**.
 
 This is an early version, built and tried on Apple silicon Macs (M1 or newer). The code has some Windows paths, but they are untested.
