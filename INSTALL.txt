@@ -1,0 +1,10 @@
+Show: how to install (Apple silicon Macs only: M1 or newer)
+
+1. Drag Show into your Applications folder.
+2. Open it. macOS will block it, because it isn't registered with Apple yet.
+   Go to System Settings > Privacy & Security, scroll down, and click "Open Anyway".
+3. Allow Screen Recording and Microphone when asked, then quit and reopen Show.
+4. Press Control S, talk and point, press Control S again.
+5. Paste (Command V) into your AI.
+
+It's an early test version. Tell me what breaks.

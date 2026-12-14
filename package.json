@@ -1,0 +1,20 @@
+{
+  "name": "show",
+  "productName": "Show",
+  "version": "0.1.0",
+  "description": "Show any AI what you mean.",
+  "main": "src/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "electron . --selftest"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.1"
+  }
+}
