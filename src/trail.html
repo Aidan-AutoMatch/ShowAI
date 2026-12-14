@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob:"><title>Show pointer</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script>
+const c = document.getElementById("c"), x = c.getContext("2d"), KEEP = 1400; let pts = [];
+const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; }; addEventListener("resize", fit); fit();
+show.onPoint((p) => { const l = pts[pts.length - 1]; if (!l || Math.hypot(l.x - p.x, l.y - p.y) > 0.001) pts.push({ ...p, at: performance.now() }); });
+(function draw() {
+  requestAnimationFrame(draw); const now = performance.now(); pts = pts.filter((p) => now - p.at < KEEP);
+  x.clearRect(0, 0, c.width, c.height); x.lineCap = x.lineJoin = "round"; x.strokeStyle = "#ff5a00"; x.lineWidth = 6 * devicePixelRatio;
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (b.at - a.at > 200) continue; x.globalAlpha = 1 - (now - b.at) / KEEP; x.beginPath(); x.moveTo(a.x * c.width, a.y * c.height); x.lineTo(b.x * c.width, b.y * c.height); x.stroke(); }
+  x.globalAlpha = 1;
+})();
+</script>

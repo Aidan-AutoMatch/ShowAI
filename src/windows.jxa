@@ -1,0 +1,15 @@
+// Prints the position of every ordinary window, front to back, a few times a second.
+// Positions only: no window titles or contents.
+ObjC.import("Foundation"); ObjC.import("CoreGraphics"); ObjC.import("AppKit");
+function list() {
+  const all = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1 | 16, 0))) || [];
+  return all.filter((w) => w.kCGWindowLayer === 0 && w.kCGWindowAlpha > 0 && w.kCGWindowBounds.Width > 80 && w.kCGWindowBounds.Height > 80)
+    .map((w) => [w.kCGWindowNumber, w.kCGWindowBounds.X, w.kCGWindowBounds.Y, w.kCGWindowBounds.Width, w.kCGWindowBounds.Height]);
+}
+function run(argv) {
+  const out = $.NSFileHandle.fileHandleWithStandardOutput, n = +(argv[0] || 400); // stops by itself after about two minutes
+  for (let i = 0; i < n; i++) {
+    out.writeData($(JSON.stringify(list()) + "\n").dataUsingEncoding(4));
+    $.NSThread.sleepForTimeInterval(0.3);
+  }
+}

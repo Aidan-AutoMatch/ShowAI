@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob:"><title>Show recording</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}div{box-sizing:border-box;height:44px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:22px;background:#1b1b18;color:#fff;font:500 14px system-ui,sans-serif;font-variant-numeric:tabular-nums}i{width:10px;height:10px;border-radius:50%;background:#ff3b30}span{opacity:.72}</style>
+<div><i id="d"></i><b id="t" style="font-weight:600">0:00</b><span id="k"></span></div>
+<script>
+const s = performance.now(); document.getElementById("k").textContent = (navigator.platform.startsWith("Mac") ? "Control S" : "Alt S") + " to stop and copy";
+const tick = setInterval(() => { const n = Math.floor((performance.now() - s) / 1000); document.getElementById("t").textContent = Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }, 200);
+show.onState((text) => { clearInterval(tick); document.getElementById("d").hidden = true; document.getElementById("d").style.display = "none"; document.getElementById("k").textContent = ""; document.getElementById("t").textContent = text; });
+</script>

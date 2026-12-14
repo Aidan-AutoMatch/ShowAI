@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob:"><title>Show</title>
+<style>
+:root{--bg:#f4f3ee;--ink:#1b1b18;--soft:#605f56;--line:#d6d4c9;--hot:#c74400}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;background:var(--bg);color:var(--ink);font:400 15px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;padding:52px 28px 24px;gap:18px;-webkit-user-select:none;cursor:default}
+body::before{content:"";position:fixed;inset:0 0 auto;height:44px;-webkit-app-region:drag}
+h1{margin:0;font-size:27px;font-weight:600;letter-spacing:-.025em;line-height:1.12;text-wrap:balance}p{margin:0;color:var(--soft)}
+kbd{font:600 14px system-ui;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;color:var(--ink);white-space:nowrap}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:14px}li{display:grid;grid-template-columns:22px 1fr;gap:8px}li b{font-weight:600}
+button{font:500 14px system-ui;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}button:active{transform:scale(.98)}button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+button.main{background:var(--ink);color:#fff;border-color:var(--ink);min-height:44px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}#img{width:100%;max-height:236px;object-fit:contain;object-position:top;background:#fff;border:1px solid var(--line);border-radius:8px;display:block}
+#words{max-height:66px;overflow:auto;-webkit-user-select:text}.warn{color:var(--hot)}.perm{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line)}.end{margin-top:auto;display:grid;gap:12px}
+#recent{display:grid;gap:8px;min-width:0}#recent h2{margin:0;font-size:14px;font-weight:600}#list{display:flex;gap:8px;overflow-x:auto;padding:6px 6px 4px 0}
+.shot{position:relative;flex:none}.shot .pick{width:96px;height:64px;padding:0;overflow:hidden;display:block}.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot .del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;line-height:1}
+.shot .said{position:absolute;inset:0;display:grid;place-items:center;background:rgba(27,27,24,.75);color:#fff;border-radius:8px;font-size:13px;pointer-events:none}
+body.has-recent #img{max-height:170px}body.has-recent #words{max-height:44px}
+</style>
+<h1 id="h"></h1>
+<p id="note" class="warn" role="status" hidden></p>
+<section id="intro"><ol>
+  <li><span>1</span><span>Press <kbd class="keys"></kbd> in any app or browser.</span></li>
+  <li><span>2</span><span>Talk, and point with your mouse.</span></li>
+  <li><span>3</span><span>Press <kbd class="keys"></kbd> again, then paste into any AI with <kbd class="paste"></kbd>.</span></li>
+</ol></section>
+<section id="res" hidden style="display:grid;gap:12px">
+  <img id="img" alt="What was copied: your screen, where you pointed and what you said" draggable="true">
+  <p id="words"></p>
+  <div class="row"><button data-a="copy-image">Copy again</button><button data-a="copy-words" id="cw">Copy words only</button><button data-a="reveal">Show file</button></div>
+</section>
+<section id="recent" hidden><h2>Recent <span style="font-weight:400;color:var(--soft)">click to copy</span></h2><div id="list"></div></section>
+<div class="end">
+  <div class="perm" id="ps" hidden><span>Screen recording is off</span><button data-a="screen-settings">Open settings</button></div>
+  <div class="perm" id="pm" hidden><span>Microphone is off</span><button data-a="mic-settings">Open settings</button></div>
+  <button class="main" data-a="toggle" id="go"></button>
+</div>
+<script>
+const $ = (i) => document.getElementById(i);
+show.onState((s) => {
+  document.querySelectorAll(".keys").forEach((k) => k.textContent = s.keys); document.querySelectorAll(".paste").forEach((k) => k.textContent = s.paste);
+  $("h").textContent = s.state === "working" ? "Putting it together…" : s.last ? `Copied. Press ${s.paste} in any AI.` : "Show any AI what you mean.";
+  $("note").hidden = !s.note; $("note").textContent = s.note;
+  $("intro").hidden = !!s.last; $("res").hidden = !s.last; $("res").style.display = s.last ? "grid" : "none";
+  if (s.last) { $("img").src = s.last.image; $("words").textContent = s.last.words ? `“${s.last.words}”` : "No words heard."; $("cw").disabled = !s.last.words; }
+  drawRecent(s.recent);
+  $("ps").hidden = s.screen === "granted"; $("pm").hidden = s.mic === "granted" || s.mic === "not-determined";
+  $("go").textContent = `${s.last ? "Show something else" : "Try it"}`; $("go").disabled = s.state !== "idle";
+});
+document.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => { show.act(b.dataset.a); if (b.dataset.a.startsWith("copy")) { const t = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = t, 1200); } }));
+let drawn = "";
+function drawRecent(items) {
+  $("recent").hidden = !items.length; document.body.classList.toggle("has-recent", !!items.length);
+  const key = items.map((i) => i.name).join(); if (key === drawn) return; drawn = key;
+  $("list").replaceChildren(...items.map(({ name, thumb }) => {
+    // The file name is the time it was taken, with dashes in place of colons and the dot.
+    const when = new Date(name.replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z\.png$/, "T$1:$2:$3.$4Z")).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const box = document.createElement("div"), pick = document.createElement("button"), img = document.createElement("img"), del = document.createElement("button");
+    box.className = "shot"; pick.className = "pick"; del.className = "del";
+    img.src = thumb; img.alt = ""; pick.title = when; pick.setAttribute("aria-label", "Copy capture from " + when);
+    del.textContent = "\u00d7"; del.title = "Move to Trash"; del.setAttribute("aria-label", "Move capture from " + when + " to Trash");
+    pick.onclick = () => { show.recent("copy", name); const n = document.createElement("span"); n.className = "said"; n.textContent = "Copied"; box.append(n); setTimeout(() => n.remove(), 1200); };
+    img.addEventListener("dragstart", (e) => { e.preventDefault(); show.drag(name); });
+    del.onclick = () => show.recent("delete", name);
+    pick.append(img); box.append(pick, del); return box;
+  }));
+}
+$("img").addEventListener("dragstart", (e) => { e.preventDefault(); show.drag(); });
+</script></html>
